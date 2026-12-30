@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insta Rent Hunter — Подбор аренды</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased min-h-screen">
+  <div class="max-w-3xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+    <!-- Header -->
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight">Insta Rent Hunter</h1>
+          </div>
+          <p id="updatedAtText" class="text-xs text-slate-400 mt-0.5">Загрузка данных...</p>
+        </div>
+        <button
+          id="runNowBtn"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white active:scale-95 transition cursor-pointer"
+        >
+          Запустить проверку
+        </button>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-xs text-slate-400">Всего в базе</div>
+          <div id="kpiChecked" class="text-lg font-semibold tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-xs text-slate-400">Подходящие</div>
+          <div id="kpiMatched" class="text-lg font-semibold tabular-nums text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-xs text-slate-400">Пограничные</div>
+          <div id="kpiBorderline" class="text-lg font-semibold tabular-nums text-amber-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-xs text-slate-400">Пропущено</div>
+          <div id="kpiSkipped" class="text-lg font-semibold tabular-nums text-slate-400 mt-0.5">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1" id="tabs">
+      <button data-tab="matched" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition cursor-pointer">
+        Подходящие (<span id="cntMatched">0</span>)
+      </button>
+      <button data-tab="borderline" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition cursor-pointer">
+        Пограничные (<span id="cntBorderline">0</span>)
+      </button>
+      <button data-tab="skipped" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition cursor-pointer">
+        Пропущенные (<span id="cntSkipped">0</span>)
+      </button>
+      <button data-tab="settings" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium border transition cursor-pointer">
+        Управление
+      </button>
+    </nav>
+
+    <!-- Listings Section -->
+    <section id="listingsSection" class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Поиск по району, маклеру или ремонту..."
+          class="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-800 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+        />
+        <select
+          id="sortSelect"
+          class="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-800 text-slate-100 focus:outline-none"
+        >
+          <option value="recent">Сначала свежие</option>
+          <option value="score">Сначала лучшие</option>
+          <option value="price_asc">Сначала дешевле</option>
+          <option value="renovation">По качеству ремонта</option>
+        </select>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Settings / GitHub API Control Section -->
+    <section id="settingsSection" class="hidden space-y-3">
+      <!-- GitHub Connection Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-semibold">Подключение к твоему GitHub (хранится только в этом браузере)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Нужно один раз ввести репозиторий и Fine-Grained Token (права: Contents Read/Write + Actions Read/Write), чтобы менять настройки и запускать проверку прямо с телефона.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Репозиторий (owner/repo)</span>
+            <input id="ghRepo" type="text" placeholder="username/insta-rent-hunter" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">GitHub Personal Access Token</span>
+            <input id="ghToken" type="password" placeholder="github_pat_..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="connectGhBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
+            Подключить и загрузить config.yaml
+          </button>
+          <button id="clearGhBtn" class="px-3 py-2 rounded-xl text-xs border border-slate-700 text-slate-400 hover:text-slate-200 cursor-pointer">
+            Очистить токен
+          </button>
+        </div>
+      </div>
+
+      <!-- Config Form -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">Параметры поиска (config.yaml)</h2>
+          <span id="configSyncState" class="text-xs text-slate-400">Не загружено</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Город</span>
+            <input id="cfgCity" type="text" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Валюта и макс. бюджет</span>
+            <div class="flex gap-2">
+              <input id="cfgCurrency" type="text" value="USD" class="w-20 px-2.5 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+              <input id="cfgBudget" type="number" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+            </div>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Комнат (от — до)</span>
+            <div class="flex gap-2">
+              <input id="cfgMinRooms" type="number" min="1" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+              <input id="cfgMaxRooms" type="number" min="1" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+            </div>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Мин. ремонт / Мин. выгода (1–10)</span>
+            <div class="flex gap-2">
+              <input id="cfgMinRenov" type="number" min="1" max="10" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+              <input id="cfgMinDeal" type="number" min="1" max="10" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+            </div>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Режим видео</span>
+            <select id="cfgMode" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100">
+              <option value="full_video">full_video (ремонт + голос + текст)</option>
+              <option value="audio_only">audio_only (только звук, дешевле)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-slate-400">Модель Gemini</span>
+            <input id="cfgModel" type="text" placeholder="gemini-3.5-flash-lite" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+          </label>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-xs text-slate-400">Желаемые районы (через запятую)</span>
+          <input id="cfgDistricts" type="text" placeholder="Центр, Мирабад, Ц-1" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+        </label>
+
+        <label class="block space-y-1">
+          <span class="text-xs text-slate-400">Пожелания для ИИ</span>
+          <textarea id="cfgNotes" rows="2" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100"></textarea>
+        </label>
+
+        <!-- Realtors -->
+        <div class="space-y-2 pt-2 border-t border-slate-800">
+          <span class="text-xs font-medium">Аккаунты маклеров в Instagram</span>
+          <div id="maklersList" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input id="newMaklerInput" type="text" placeholder="@ник_маклера" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-800 text-slate-100" />
+            <button id="addMaklerBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+              Добавить
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-800">
+          <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+            Сохранить в GitHub
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-2 sm:p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-4 space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div id="modalBadge" class="text-xs font-medium mb-1"></div>
+            <h3 id="modalTitle" class="text-base font-semibold"></h3>
+            <p id="modalSub" class="text-xs text-slate-400"></p>
+          </div>
+          <button id="closeModalBtn" class="px-2.5 py-1 rounded-lg text-xs border border-slate-700 text-slate-400 hover:text-white cursor-pointer">
+            Закрыть
+          </button>
+        </div>
+
+        <img id="modalImg" class="hidden w-full h-48 object-cover rounded-xl border border-slate-800" alt="Превью рилса" />
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-xs text-slate-400">Цена</div>
+            <div id="modalPrice" class="text-sm font-semibold mt-0.5"></div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-xs text-slate-400">Ремонт</div>
+            <div id="modalRenov" class="text-sm font-semibold mt-0.5"></div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-xs text-slate-400">Выгода</div>
+            <div id="modalScore" class="text-sm font-semibold mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs leading-relaxed">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <div class="font-medium text-slate-200 mb-1">Оценка ремонта по видео</div>
+            <p id="modalRenovNotes" class="text-slate-400"></p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <div class="font-medium text-slate-200 mb-1">Вердикт ИИ (цена / качество)</div>
+            <p id="modalVerdict" class="text-slate-400"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span id="modalAuthor" class="text-xs text-slate-400"></span>
+          <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white">
+            Открыть рилс в Instagram ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium bg-slate-900 border border-indigo-500 text-slate-100 shadow-xl"></div>
+  </div>
+
+  <script>
+    let DATA = [];
+    let activeTab = "matched";
+    let loadedConfig = null;
+    let loadedConfigSha = null;
+    let maklers = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function detectRepoFromLocation() {
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const repo = window.location.pathname.split("/").filter(Boolean)[0];
+        if (owner && repo) return `${owner}/${repo}`;
+      }
+      return "";
+    }
+
+    async function loadDashboardData() {
+      try {
+        const resp = await fetch("./data.json?t=" + Date.now());
+        if (!resp.ok) throw new Error("data.json not found");
+        const payload = await resp.json();
+        DATA = Array.isArray(payload.items) ? payload.items : [];
+
+        const stats = payload.totalStats || { checked: 0, matched: 0, borderline: 0, skipped: 0 };
+        document.getElementById("kpiChecked").textContent = stats.checked || 0;
+        document.getElementById("kpiMatched").textContent = stats.matched || 0;
+        document.getElementById("kpiBorderline").textContent = stats.borderline || 0;
+        document.getElementById("kpiSkipped").textContent = stats.skipped || 0;
+
+        document.getElementById("cntMatched").textContent = stats.matched || 0;
+        document.getElementById("cntBorderline").textContent = stats.borderline || 0;
+        document.getElementById("cntSkipped").textContent = stats.skipped || 0;
+
+        document.getElementById("updatedAtText").textContent = payload.updatedAt
+          ? "Последнее обновление: " + new Date(payload.updatedAt).toLocaleString("ru-RU")
+          : "Проверок ещё не было — настрой config.yaml и запусти проверку";
+      } catch (err) {
+        document.getElementById("updatedAtText").textContent = "Ожидаю первый запуск проверки";
+      }
+      renderTabs();
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.className = isActive
+          ? "tab-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-indigo-500 bg-indigo-600 text-white transition cursor-pointer"
+          : "tab-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-100 transition cursor-pointer";
+      });
+      const isSettings = activeTab === "settings";
+      document.getElementById("listingsSection").classList.toggle("hidden", isSettings);
+      document.getElementById("settingsSection").classList.toggle("hidden", !isSettings);
+      if (!isSettings) renderCards();
+    }
+
+    function renderCards() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+
+      let items = DATA.filter((x) => x.status === activeTab);
+      if (q) {
+        items = items.filter((x) =>
+          `${x.title} ${x.author} ${x.district} ${x.renovationNotes} ${x.skipReason || ""}`
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+
+      if (sort === "score") items.sort((a, b) => (b.dealScore || 0) - (a.dealScore || 0));
+      if (sort === "price_asc") items.sort((a, b) => (a.price || 9999999) - (b.price || 9999999));
+      if (sort === "renovation") items.sort((a, b) => (b.renovationScore || 0) - (a.renovationScore || 0));
+
+      const grid = document.getElementById("cardsGrid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">В этой вкладке пока пусто</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((item) => {
+        const badgeColor =
+          item.status === "matched"
+            ? "text-emerald-400"
+            : item.status === "borderline"
+            ? "text-amber-400"
+            : "text-slate-400";
+        const badgeLabel =
+          item.status === "matched"
+            ? "Подходит"
+            : item.status === "borderline"
+            ? "Пограничный"
+            : item.skipReason || "Пропущено";
+        const dateStr = item.analyzedAt ? new Date(item.analyzedAt).toLocaleDateString("ru-RU") : "";
+
+        return `
+          <article onclick="openModal('${escapeHtml(item.id)}')" class="bg-slate-900 border border-slate-800 hover:border-indigo-500 rounded-2xl p-3.5 space-y-2.5 transition cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-medium ${badgeColor}">${escapeHtml(badgeLabel)}</span>
+              <span class="text-xs text-slate-500">${escapeHtml(dateStr)}</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold leading-snug">${escapeHtml(item.title)}</h3>
+              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.author)} • ${escapeHtml(item.district)}</div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-sm font-semibold tabular-nums">${escapeHtml(item.priceText)}</span>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800">Ремонт ${item.renovationScore || 0}/10</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 font-medium">Итого ${item.dealScore || 0}/10</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(item.verdict)}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openModal(id) {
+      const item = DATA.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("modalBadge").textContent =
+        item.status === "matched" ? "Подходит под критерии" : item.status === "borderline" ? "Пограничный вариант" : "Пропущено: " + (item.skipReason || "");
+      document.getElementById("modalTitle").textContent = item.title || "Объявление";
+      document.getElementById("modalSub").textContent = `${item.district || "Район не указан"}`;
+      document.getElementById("modalPrice").textContent = item.priceText || "—";
+      document.getElementById("modalRenov").textContent = `${item.renovationScore || 0} / 10`;
+      document.getElementById("modalScore").textContent = `${item.dealScore || 0} / 10`;
+      document.getElementById("modalRenovNotes").textContent = item.renovationNotes || "—";
+      document.getElementById("modalVerdict").textContent = item.verdict || "—";
+      document.getElementById("modalAuthor").textContent = item.author || "";
+      document.getElementById("modalLink").href = item.url || "#";
+
+      const img = document.getElementById("modalImg");
+      if (item.thumbnailUrl) {
+        img.src = item.thumbnailUrl;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+      }
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function renderMaklers() {
+      const box = document.getElementById("maklersList");
+      box.innerHTML = maklers.map((m, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-950 border border-slate-800">
+          @${escapeHtml(m.replace(/^@/, ""))}
+          <button onclick="removeMakler(${idx})" class="text-slate-500 hover:text-rose-400 cursor-pointer">×</button>
+        </span>
+      `).join("");
+    }
+
+    function removeMakler(idx) {
+      maklers.splice(idx, 1);
+      renderMaklers();
+    }
+
+    function getGhCreds() {
+      return {
+        repo: document.getElementById("ghRepo").value.trim(),
+        token: document.getElementById("ghToken").value.trim(),
+      };
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchConfigFromGitHub() {
+      const { repo, token } = getGhCreds();
+      if (!repo || !token) {
+        showToast("Укажи репозиторий (owner/repo) и GitHub Token во вкладке «Управление»");
+        return;
+      }
+      localStorage.setItem("rh_repo", repo);
+      localStorage.setItem("rh_token", token);
+
+      const resp = await fetch(`https://api.github.com/repos/${repo}/contents/config.yaml`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
+      });
+      if (!resp.ok) {
+        showToast(`Ошибка чтения config.yaml (HTTP ${resp.status})`);
+        return;
+      }
+      const data = await resp.json();
+      loadedConfigSha = data.sha;
+      loadedConfig = jsyaml.load(decodeBase64Utf8(data.content)) || {};
+
+      const c = loadedConfig.criteria || {};
+      const m = loadedConfig.media || {};
+      const a = loadedConfig.ai || {};
+      const ap = loadedConfig.apify || {};
+
+      document.getElementById("cfgCity").value = c.city || "";
+      document.getElementById("cfgCurrency").value = c.currency || "USD";
+      document.getElementById("cfgBudget").value = c.max_price || 600;
+      document.getElementById("cfgMinRooms").value = c.min_rooms || 1;
+      document.getElementById("cfgMaxRooms").value = c.max_rooms || 2;
+      document.getElementById("cfgMinRenov").value = c.min_renovation_score || 6;
+      document.getElementById("cfgMinDeal").value = c.min_deal_score || 7;
+      document.getElementById("cfgMode").value = m.mode || "full_video";
+      document.getElementById("cfgModel").value = a.model || "gemini-3.5-flash-lite";
+      document.getElementById("cfgDistricts").value = (c.preferred_districts || []).join(", ");
+      document.getElementById("cfgNotes").value = c.extra_requirements || "";
+      maklers = Array.isArray(ap.usernames) ? [...ap.usernames] : [];
+      renderMaklers();
+
+      document.getElementById("configSyncState").textContent = "Загружено из GitHub";
+      showToast("Настройки загружены из config.yaml");
+    }
+
+    async function saveConfigToGitHub() {
+      const { repo, token } = getGhCreds();
+      if (!repo || !token || !loadedConfigSha) {
+        showToast("Сначала нажми «Подключить и загрузить config.yaml»");
+        return;
+      }
+
+      const updated = loadedConfig || {};
+      updated.apify = { ...(updated.apify || {}), usernames: maklers.map((x) => x.replace(/^@/, "")) };
+      updated.ai = { ...(updated.ai || {}), model: document.getElementById("cfgModel").value.trim() || "gemini-3.5-flash-lite" };
+      updated.media = { ...(updated.media || {}), mode: document.getElementById("cfgMode").value };
+      updated.criteria = {
+        ...(updated.criteria || {}),
+        city: document.getElementById("cfgCity").value.trim(),
+        currency: document.getElementById("cfgCurrency").value.trim() || "USD",
+        max_price: Number(document.getElementById("cfgBudget").value) || 600,
+        min_rooms: Number(document.getElementById("cfgMinRooms").value) || 1,
+        max_rooms: Number(document.getElementById("cfgMaxRooms").value) || 2,
+        min_renovation_score: Number(document.getElementById("cfgMinRenov").value) || 6,
+        min_deal_score: Number(document.getElementById("cfgMinDeal").value) || 7,
+        preferred_districts: document.getElementById("cfgDistricts").value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        extra_requirements: document.getElementById("cfgNotes").value.trim(),
+      };
+
+      const yamlStr = jsyaml.dump(updated, { lineWidth: 120, noRefs: true });
+      const resp = await fetch(`https://api.github.com/repos/${repo}/contents/config.yaml`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: "chore: update config.yaml from dashboard",
+          content: encodeBase64Utf8(yamlStr),
+          sha: loadedConfigSha,
+        }),
+      });
+      if (!resp.ok) {
+        showToast(`Не удалось сохранить (HTTP ${resp.status})`);
+        return;
+      }
+      const resJson = await resp.json();
+      loadedConfigSha = resJson.content.sha;
+      loadedConfig = updated;
+      showToast("Настройки сохранены в GitHub!");
+    }
+
+    async function triggerWorkflowRun() {
+      const { repo, token } = getGhCreds();
+      if (!repo || !token) {
+        activeTab = "settings";
+        renderTabs();
+        showToast("Сначала подключи GitHub Token во вкладке «Управление»");
+        return;
+      }
+      const resp = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/hunt.yml/dispatches`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main" }),
+      });
+      if (resp.status === 204) {
+        showToast("Проверка запущена в GitHub Actions! Через 2–5 минут обнови страницу.");
+      } else {
+        showToast(`Ошибка запуска (HTTP ${resp.status}). Проверь права Actions у токена.`);
+      }
+    }
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      renderTabs();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderCards);
+    document.getElementById("sortSelect").addEventListener("change", renderCards);
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+    });
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") document.getElementById("detailModal").classList.add("hidden");
+    });
+    document.getElementById("addMaklerBtn").addEventListener("click", () => {
+      const inp = document.getElementById("newMaklerInput");
+      const val = inp.value.trim().replace(/^@/, "");
+      if (val && !maklers.includes(val)) maklers.push(val);
+      inp.value = "";
+      renderMaklers();
+    });
+    document.getElementById("connectGhBtn").addEventListener("click", fetchConfigFromGitHub);
+    document.getElementById("saveSettingsBtn").addEventListener("click", saveConfigToGitHub);
+    document.getElementById("runNowBtn").addEventListener("click", triggerWorkflowRun);
+    document.getElementById("clearGhBtn").addEventListener("click", () => {
+      localStorage.removeItem("rh_token");
+      document.getElementById("ghToken").value = "";
+      showToast("Токен удалён из браузера");
+    });
+
+    // Init saved creds
+    document.getElementById("ghRepo").value = localStorage.getItem("rh_repo") || detectRepoFromLocation();
+    document.getElementById("ghToken").value = localStorage.getItem("rh_token") || "";
+    loadDashboardData();
+  </script>
+</body>
+</html>
