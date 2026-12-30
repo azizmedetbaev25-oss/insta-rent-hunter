@@ -78,8 +78,6 @@ def build_actor_input(config: ApifyConfig) -> dict[str, Any]:
             "includeVideoUrl": True,
             "includeTranscript": True,
             "includeDetails": True,
-            "historyStore": "insta-rent-hunter",
-            "onlyNew": True,
         }
         if config.only_posts_newer_than:
             run_input["onlyPostsNewerThan"] = config.only_posts_newer_than
@@ -104,7 +102,11 @@ def fetch_reels(apify_token: str, config: ApifyConfig) -> list[ReelItem]:
     run_input = build_actor_input(config)
 
     run = client.actor(config.actor_id).call(run_input=run_input)
-    dataset_id = run.get("defaultDatasetId")
+    dataset_id = (
+        run.get("defaultDatasetId")
+        if isinstance(run, dict)
+        else getattr(run, "default_dataset_id", None)
+    )
     if not dataset_id:
         return []
 
