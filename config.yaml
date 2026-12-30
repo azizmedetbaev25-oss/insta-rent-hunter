@@ -1,0 +1,53 @@
+# Настройки проекта Insta Rent Hunter
+# Можно редактировать прямо на GitHub или через вкладку «Управление» на твоём дашборде
+
+apify:
+  # По умолчанию: deepmine/instagram-reels-search ($0.65 / 1 000 рилсов, all-in)
+  # Запасной официальный вариант: apify/instagram-reel-scraper ($2.60 / 1 000 рилсов)
+  actor_id: "deepmine/instagram-reels-search"
+  # Укажи ники маклеров в Instagram (без @ или с @ — скрипт очистит сам)
+  usernames:
+    - "makler_mars"
+  # Сколько последних рилсов забирать с каждого аккаунта за один запуск
+  results_limit_per_profile: 3
+  # Пропускать закреплённые рилсы (экономит лимит Apify)
+  skip_pinned_posts: true
+  # Брать только свежие рилсы (например: "2 days", "7 days" или "" чтобы брать любые)
+  only_posts_newer_than: "7 days"
+
+ai:
+  # Модель Google Gemini (500 рилсов/день бесплатно на Free Tier)
+  # Если понадобится сильнее на каракалпакской речи — можно сменить на старшую модель
+  model: "gemini-3.5-flash-lite"
+  # Пауза между запросами к Gemini (сек), чтобы не упираться в лимит RPM на Free Tier
+  request_delay_seconds: 5
+
+media:
+  # "full_video" — ИИ смотрит видео целиком (оценивает ремонт, читает текст на экране, слышит речь)
+  # "audio_only" — вырезает только звук (дешевле, но без визуальной оценки ремонта)
+  mode: "full_video"
+  max_video_mb: 35
+
+criteria:
+  city: "УКАЗАТЬ_ГОРОД"
+  deal_type: "rent"
+  currency: "USD"
+  max_price: 600
+  min_rooms: 1
+  max_rooms: 2
+  preferred_districts: []
+  excluded_districts: []
+  # Минимальная итоговая оценка цена/качество (1-10), чтобы вариант попал в «Подходящие»
+  min_deal_score: 7
+  # Минимальная оценка состояния ремонта по видео (1-10)
+  min_renovation_score: 6
+  extra_requirements: "Важно хорошее соотношение цены и качества ремонта, свежая мебель и техника, не первый этаж."
+
+reporting:
+  # Сохранять ежедневный текстовый отчёт reports/YYYY-MM-DD.md
+  save_daily_markdown: true
+  # Обновлять данные для мобильного дашборда docs/data.json (GitHub Pages)
+  update_dashboard_data: true
+  # Отправлять уведомления в Telegram (работает, только если заданы TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID)
+  send_telegram_notifications: true
+  send_daily_summary_to_telegram: true
