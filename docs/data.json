@@ -1,16 +1,38 @@
 {
-  "updatedAt": null,
+  "updatedAt": "2026-12-30T08:29:34.717213+00:00",
   "lastRunStats": {
-    "checked": 0,
+    "checked": 1,
     "matched": 0,
     "borderline": 0,
-    "skipped": 0
+    "skipped": 1
   },
   "totalStats": {
-    "checked": 0,
+    "checked": 1,
     "matched": 0,
     "borderline": 0,
-    "skipped": 0
+    "skipped": 1
   },
-  "items": []
+  "items": [
+    {
+      "id": "DhiUxGCurFW",
+      "status": "skipped",
+      "title": "3-комн. • 22 микрорайон",
+      "url": "https://www.instagram.com/reel/DhiUxGCurFW/",
+      "thumbnailUrl": "https://scontent-den2-1.cdninstagram.com/v/t51.82787-15/958762819_18111812624362113_657746411576370860_n.jpg?stp=dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=M9KXukLmc7kQ7kNvwHZ_YPN&_nc_oc=AdpB256uDwNNC16TMIci3jFgFYkLT1NEEpUzeHkUOqElNlC_toX-XlCkml66WVmyQQo&_nc_zt=23&_nc_ht=scontent-den2-1.cdninstagram.com&_nc_gid=3iCTzgozm4csTOoJqsZZiQ&_nc_ss=7b789&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQZPS9-VNEVAOD99A0evTwtCo049iDCld1K5CKFFfiYNAQ&oe=6B3A923C",
+      "author": "@makler_mars",
+      "publishedAt": "2026-12-29T14:49:47Z",
+      "analyzedAt": "2026-12-30T08:29:18.031134+00:00",
+      "priceText": "485 млн сум",
+      "price": 38000,
+      "rooms": 3,
+      "district": "22 микрорайон",
+      "renovationScore": 5,
+      "dealScore": 4,
+      "renovationNotes": "Свежий ремонт, на полу ковры, установлена новая сантехника и водонагреватель, кухонный гарнитур пустой без техники, комнаты без мебели.",
+      "summary": "Предлагается 3-комнатная квартира на 2 этаже в 22 микрорайоне. В квартире сделан свежий ремонт, установлена новая кухня и санузел, но полностью отсутствует мебель в комнатах.",
+      "verdict": "Вариант отсеян, так как количество комнат (3) не соответствует критериям пользователя (требуется 1-2 комнаты), а также цена указана за продажу в сумах.",
+      "skipCategory": "wrong_rooms",
+      "skipReason": "Не то кол-во комнат"
+    }
+  ]
 }
