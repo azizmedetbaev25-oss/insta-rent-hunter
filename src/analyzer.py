@@ -162,8 +162,14 @@ class ReelAnalyzer:
                 except Exception as exc:
                     last_error = exc
                     err_text = str(exc).lower()
-                    is_rate_limit = "429" in err_text or "resource_exhausted" in err_text or "quota" in err_text
-                    if is_rate_limit and attempt < 2:
+                    is_retryable = (
+                        "429" in err_text
+                        or "503" in err_text
+                        or "resource_exhausted" in err_text
+                        or "unavailable" in err_text
+                        or "quota" in err_text
+                    )
+                    if is_retryable and attempt < 2:
                         time.sleep(15 * (attempt + 1))
                         continue
                     raise
