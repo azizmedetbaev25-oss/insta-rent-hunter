@@ -1,0 +1,16 @@
+{
+  "updatedAt": null,
+  "lastRunStats": {
+    "checked": 0,
+    "matched": 0,
+    "borderline": 0,
+    "skipped": 0
+  },
+  "totalStats": {
+    "checked": 0,
+    "matched": 0,
+    "borderline": 0,
+    "skipped": 0
+  },
+  "items": []
+}
