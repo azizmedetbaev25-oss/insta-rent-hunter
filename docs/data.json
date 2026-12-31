@@ -1,18 +1,60 @@
 {
-  "updatedAt": "2026-12-30T08:29:34.717213+00:00",
+  "updatedAt": "2026-12-31T04:44:20.089858+00:00",
   "lastRunStats": {
-    "checked": 1,
+    "checked": 2,
     "matched": 0,
     "borderline": 0,
-    "skipped": 1
+    "skipped": 2
   },
   "totalStats": {
-    "checked": 1,
+    "checked": 3,
     "matched": 0,
     "borderline": 0,
-    "skipped": 1
+    "skipped": 3
   },
   "items": [
+    {
+      "id": "DhZ4pYFOyKK",
+      "status": "skipped",
+      "title": "Продажа дома • Развилка",
+      "url": "https://www.instagram.com/reel/DhZ4pYFOyKK/",
+      "thumbnailUrl": "https://scontent-den2-1.cdninstagram.com/v/t51.82787-15/958923574_18111232235362113_8002222705202354600_n.jpg?stp=dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=FW0KiEy-rKEQ7kNvwFzgpV-&_nc_oc=AdqS9UtMQw6B8XdZnQUxVy9Joppw74L9PYKAQnteXXwyKPeEc1oNWfPPfm0SH1wya9E&_nc_zt=23&_nc_ht=scontent-den2-1.cdninstagram.com&_nc_gid=xmu60SM7odNSl2ZYgsIoZw&_nc_ss=7b789&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQaGe9LmF3wO6H7R-r4oS77k7AMZlEtU2iUmUAq6oMrJuQ&oe=6B3BB4BE",
+      "author": "@makler_mars",
+      "publishedAt": "2026-12-26T08:10:15Z",
+      "analyzedAt": "2026-12-31T04:44:20.088626+00:00",
+      "priceText": "190 млн сум",
+      "price": null,
+      "rooms": null,
+      "district": "Развилка",
+      "renovationScore": 5,
+      "dealScore": 4,
+      "renovationNotes": "Косметический ремонт, наклеены обои, деревянные полы.",
+      "summary": "Объявление о продаже дома на Развилке стоимостью 190 млн сум. Не подходит под требования пользователя, так как это продажа, а не аренда.",
+      "verdict": "Вариант отсеян, так как это продажа дома, а не аренда.",
+      "skipCategory": "sale",
+      "skipReason": "Продажа (не аренда)"
+    },
+    {
+      "id": "DhdIIRMuC6F",
+      "status": "skipped",
+      "title": "Участок под застройку",
+      "url": "https://www.instagram.com/reel/DhdIIRMuC6F/",
+      "thumbnailUrl": "https://scontent-den2-1.cdninstagram.com/v/t51.82787-15/968997731_18111474956362113_931247923611306173_n.jpg?stp=dst-jpg_e35_s640x640_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=rlcrzXLue00Q7kNvwHma3rD&_nc_oc=AdqOMRJeaGcQfmZ4_IxoSp2LDRbH4v-b-fS1MHMJp8fH55zpiHw9PSW_5rmxd20sLW0&_nc_zt=23&_nc_ht=scontent-den2-1.cdninstagram.com&_nc_gid=xmu60SM7odNSl2ZYgsIoZw&_nc_ss=7b789&_nc_ct=FQQlBhUKLDwVChUMAAAA&oh=00_AQZWh4iN2uO4e6ISG_tNSi-TtKsRo9nGqI4HRP24-CFsnQ&oe=6B3BB26F",
+      "author": "@makler_mars",
+      "publishedAt": "2026-12-27T14:20:42Z",
+      "analyzedAt": "2026-12-31T04:43:58.481278+00:00",
+      "priceText": "31 500 000",
+      "price": null,
+      "rooms": null,
+      "district": "Ходжейли",
+      "renovationScore": 0,
+      "dealScore": 1,
+      "renovationNotes": "На видео показан пустой земельный участок, покрытый снегом. Какое-либо жилье или ремонт отсутствуют.",
+      "summary": "Продается земельный участок площадью 4 сотки в районе Ходжейли за 31,5 млн. Объявление относится к продаже земли, а не к аренде жилья.",
+      "verdict": "Это объявление о продаже земельного участка, а не об аренде жилья, поэтому оно не подходит по типу сделки.",
+      "skipCategory": "sale",
+      "skipReason": "Продажа (не аренда)"
+    },
     {
       "id": "DhiUxGCurFW",
       "status": "skipped",
